@@ -1,0 +1,466 @@
+/* ============================================================
+   THAYAM — board.css  (full replacement)
+   Wooden-panel aesthetic + mobile layout fixes
+   Target: 360px Android mid-range and up
+   ============================================================ */
+
+/* ─── Board Shell ─────────────────────────────────────── */
+.board-shell {
+  display: grid;
+  gap: 0;
+  place-items: center;
+}
+
+.board-wrapper {
+  width: 90vw;
+  max-width: 420px;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ─── The Board (Wooden Frame) ─────────────────────────── */
+.board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-template-rows: repeat(7, 1fr);
+  gap: 2px;
+
+  /* Thick wooden frame */
+  padding: 10px;
+  border-radius: 12px;
+
+  /* Layered wood grain illusion */
+  background:
+    linear-gradient(135deg, rgba(255, 244, 214, 0.22) 0%, transparent 26%),
+    linear-gradient(160deg, #d4a25a 0%, #ba7d3d 42%, #7b431f 100%);
+
+  /* Outer frame: dark carved border */
+  border: 5px solid #6b3a19;
+  /* Inner rim highlight */
+  box-shadow:
+    inset 0 0 0 2px #f0cb81,
+    inset 0 0 0 4px #844c22,
+    inset 0 0 18px rgba(0,0,0,0.22),
+    0 12px 28px rgba(0,0,0,0.38),
+    0 2px 0 #3a1e0a;
+
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  transition: transform 220ms ease;
+}
+
+.board--rotated {
+  transform: rotate(var(--board-rotation, 0deg));
+}
+
+.board--rotated .board-cell__marker,
+.board--rotated .board-cell__mountain {
+  transform: rotate(var(--board-counter-rotation, 0deg));
+}
+
+.board--rotated .board-cell__lock {
+  transform: translateX(-50%) rotate(var(--board-counter-rotation, 0deg));
+}
+
+.board--rotated .board-cell__stack .piece {
+  transform: translate(calc(-50% + var(--stack-x, 0px)), calc(-50% + var(--stack-y, 0px)))
+    rotate(var(--board-counter-rotation, 0deg));
+}
+
+.board--rotated .board-cell__home .piece--home {
+  transform: translate(var(--stack-x, 0), var(--stack-y, 0)) rotate(var(--board-counter-rotation, 0deg));
+}
+
+/* ─── Board Cells ──────────────────────────────────────── */
+.board-cell {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border-radius: 1px;
+  border: 1px solid rgba(90, 52, 20, 0.45);
+
+  /* Default cell: pale wood */
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.08), rgba(0,0,0,0.03)),
+    #e7c17b;
+  color: #2a1c10;
+  display: grid;
+  place-items: center;
+  transition: box-shadow 0.15s ease;
+}
+
+.board-cell:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+/* Path cells (outer ring) */
+.board-cell--path {
+  background: #d6a768;
+  border-color: rgba(80, 46, 14, 0.5);
+}
+
+/* Inner path cells */
+.board-cell--inner {
+  background: #bd8450;
+  border-color: rgba(70, 38, 10, 0.55);
+}
+
+/* Safe cells — cross-hatched pale */
+.board-cell--safe {
+  background:
+    repeating-linear-gradient(
+      45deg,
+      transparent 0px,
+      transparent 4px,
+      rgba(90, 58, 26, 0.10) 4px,
+      rgba(90, 58, 26, 0.10) 5px
+    ),
+    #e8dcc4;
+}
+
+/* Player-coloured safe cell */
+.board-cell--player-safe {
+  background:
+    repeating-linear-gradient(
+      45deg,
+      transparent 0px,
+      transparent 4px,
+      rgba(90, 58, 26, 0.08) 4px,
+      rgba(90, 58, 26, 0.08) 5px
+    ),
+    color-mix(in srgb, var(--safe-accent, #c8955a) 55%, #e8d5b0);
+}
+
+/* Inner gate locked */
+.board-cell--inner-gate-locked {
+  background:
+    repeating-linear-gradient(
+      135deg,
+      transparent 0px,
+      transparent 4px,
+      rgba(80, 80, 80, 0.12) 4px,
+      rgba(80, 80, 80, 0.12) 5px
+    ),
+    #b4b4a8;
+}
+
+/* Inner gate open */
+.board-cell--inner-gate-open {
+  background:
+    repeating-linear-gradient(
+      45deg,
+      transparent 0px,
+      transparent 4px,
+      rgba(90, 58, 26, 0.08) 4px,
+      rgba(90, 58, 26, 0.08) 5px
+    ),
+    color-mix(in srgb, var(--gate-accent, #d4a060) 60%, #e8d5b0);
+}
+
+/* Center cell */
+.board-cell--center {
+  background:
+    radial-gradient(circle at 50% 48%, rgba(255, 235, 130, 0.98), rgba(255, 194, 74, 0.92) 42%, rgba(201, 122, 38, 0.95) 74%),
+    #cf842f;
+  box-shadow:
+    inset 0 0 18px rgba(255, 220, 110, 0.5),
+    inset 0 0 0 1px rgba(120, 68, 20, 0.22);
+}
+
+/* Highlight (valid move target) */
+.board-cell--highlight {
+  outline: 2px solid rgba(255, 240, 160, 0.95);
+  outline-offset: -2px;
+  animation: cell-glow 1.1s ease infinite;
+  z-index: 2;
+}
+
+/* Last move indicator */
+.board-cell--last {
+  box-shadow: inset 0 0 0 2px rgba(255, 100, 100, 0.65);
+}
+
+/* ─── Cell Decoration — Position Marker ─────────────────── */
+.board-cell__marker {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  font-size: 0.62rem;
+  color: rgba(60, 35, 10, 0.7);
+  font-weight: 700;
+  pointer-events: none;
+  line-height: 1;
+}
+
+/* Safe "X" mountain mark */
+.board-cell__mountain {
+  font-size: 1.14rem;
+  font-weight: 900;
+  opacity: 1;
+  color: rgba(18, 10, 4, 0.96);
+  letter-spacing: -0.08em;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* ─── Direction Arrows (path entry / route hints) ─────────
+   Redesigned: bold filled triangles that look hand-carved
+   ────────────────────────────────────────────────────────── */
+.board-cell__entry {
+  display: none;
+}
+
+.board-cell__route {
+  display: none;
+}
+
+/* ─── Inner Gate Lock Badge ─────────────────────────────── */
+.board-cell__lock {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 0.48rem;
+  font-weight: 900;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.board-cell__lock--locked {
+  background: rgba(65, 65, 65, 0.85);
+  color: #f0e8d8;
+}
+
+.board-cell__lock--open {
+  background: color-mix(in srgb, var(--gate-accent, #d4a060) 75%, white);
+  color: rgba(60, 35, 10, 0.9);
+}
+
+/* ─── Piece Stack ────────────────────────────────────────── */
+.board-cell__stack {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.board-cell__stack .piece {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(calc(-50% + var(--stack-x, 0px)), calc(-50% + var(--stack-y, 0px)));
+}
+
+/* ─── Pieces ─────────────────────────────────────────────── */
+.piece {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.6rem;
+  font-weight: 800;
+  color: #140f12;
+  border: 1.5px solid rgba(30, 15, 5, 0.5);
+  box-shadow:
+    0 3px 8px rgba(0,0,0,0.35),
+    inset 0 1px 0 rgba(255,255,255,0.3);
+  animation: piece-step 220ms ease;
+  position: relative;
+  z-index: 1;
+}
+
+/* Player colour gradients — richer / more "wooden token" feel */
+.piece--player1 { background: linear-gradient(160deg, #ff9e82, #e04040); }
+.piece--player2 { background: linear-gradient(160deg, #87f7c0, #27be7b); color: #0a2e1a; }
+.piece--player3 { background: linear-gradient(160deg, #8ba8ff, #3b63f0); color: #e8eeff; }
+.piece--player4 { background: linear-gradient(160deg, #ffe98f, #edbc29); color: #1a1000; }
+
+.piece--active {
+  outline: 2px solid rgba(255, 248, 200, 0.95);
+  outline-offset: 1px;
+  box-shadow:
+    0 0 10px rgba(255,240,140,0.5),
+    0 3px 8px rgba(0,0,0,0.35),
+    inset 0 1px 0 rgba(255,255,255,0.3);
+}
+
+.piece--cut    { animation: piece-cut 0.5s ease forwards; }
+.piece--moving { animation: piece-move 200ms ease; }
+
+/* Home quadrant pieces */
+.board-cell__home {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(var(--board-counter-rotation, 0deg));
+}
+
+.piece--home {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(var(--stack-x, 0), var(--stack-y, 0));
+  width: 14px;
+  height: 14px;
+  font-size: 0;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+}
+
+/* ─── Animations ─────────────────────────────────────────── */
+@keyframes cell-glow {
+  0%,100% { box-shadow: inset 0 0 0 rgba(255,230,100,0); }
+  50%      { box-shadow: inset 0 0 12px rgba(255,230,100,0.35); }
+}
+
+@keyframes piece-step {
+  from { transform: scale(0.82); }
+  to   { transform: scale(1); }
+}
+
+@keyframes piece-move {
+  0%   { transform: translate(calc(-50% + var(--stack-x,0px)), calc(-50% + var(--stack-y,0px) + 2px)) scale(0.9); }
+  50%  { transform: translate(calc(-50% + var(--stack-x,0px)), calc(-50% + var(--stack-y,0px) - 5px)) scale(1.12); }
+  100% { transform: translate(calc(-50% + var(--stack-x,0px)), calc(-50% + var(--stack-y,0px))) scale(1); }
+}
+
+@keyframes piece-cut {
+  0%   { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0.6); opacity: 0.25; }
+}
+
+/* ─── Mobile Board Sizing ─────────────────────────────────── */
+@media (max-width: 768px) {
+  .board-wrapper {
+    width: min(92vw, 380px);
+    max-width: 380px;
+  }
+
+  .board {
+    padding: 6px;
+    border-width: 4px;
+    border-radius: 10px;
+    gap: 2px;
+  }
+
+  .board-cell {
+    padding: 0;
+  }
+
+  /* Pieces scale down on mobile — no text numbers, just dots */
+  .piece {
+    width: 15px;
+    height: 15px;
+    font-size: 0;
+    border-width: 1px;
+  }
+
+  .piece--home {
+    width: 9px;
+    height: 9px;
+  }
+
+  .board-cell__home {
+    width: 22px;
+    height: 22px;
+  }
+
+  .board-cell__marker {
+    top: 1px;
+    right: 2px;
+    font-size: 0.48rem;
+  }
+
+  .board-cell__mountain {
+    font-size: 0.9rem;
+  }
+
+  .board-cell__lock {
+    top: 2px;
+    width: 11px;
+    height: 11px;
+    font-size: 0.38rem;
+  }
+}
+
+/* ─── Player corner labels (desktop only, hidden mobile) ─── */
+.board-directions {
+  display: none;
+}
+
+/* ─── Tray coin base (desktop) ───────────────────────────── */
+.tray-coin {
+  border: none;
+}
+
+.board-wrapper {
+  width: 90vw;
+  max-width: 420px;
+  aspect-ratio: 1 / 1;
+}
+
+.piece {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid rgba(39, 20, 10, 0.55);
+  box-shadow:
+    0 5px 12px rgba(18, 8, 5, 0.32),
+    inset 0 2px 0 rgba(255, 255, 255, 0.34),
+    0 0 8px rgba(255, 232, 171, 0.12);
+}
+
+.piece::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: 2px;
+  height: 38%;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.piece--moving {
+  animation: piece-jump-arc 260ms ease;
+}
+
+@media (max-width: 768px) {
+  .board-wrapper {
+    width: min(92vw, 392px);
+  }
+
+  .piece {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+@media (max-width: 390px) {
+  .board-wrapper {
+    width: min(90vw, 356px);
+  }
+
+  .piece {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+@media (max-width: 360px), (max-height: 640px) {
+  .board-wrapper {
+    width: min(88vw, 332px);
+  }
+}

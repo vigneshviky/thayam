@@ -1,0 +1,469 @@
+/* ============================================================
+   THAYAM — mobile-fixes.css
+   Drop this AFTER app.css and board.css in your build.
+
+   Fixes:
+   1. Win banner pushing board off-screen
+   2. Rematch / Return Home buttons hidden below fold
+   3. Player panels eating board space on 360px
+   4. mobile-stage grid rows too rigid (96px fixed height)
+   5. Board squished in 4-player layout
+   ============================================================ */
+
+/* ───────────────────────────────────────────────────────────
+   SECTION 1 — Game page: fill viewport, no overflow, no
+   extra padding that forces content below safe area
+   ─────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+
+  .game-page {
+    /* Use dvh so address-bar collapse doesn't break layout */
+    height: 100dvh;
+    min-height: 100dvh;
+    max-height: 100dvh;
+    padding: 0 !important;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Top-bar: fixed compact height */
+  .game-page__topbar {
+    flex: 0 0 auto;
+    padding: 0.4rem 0.7rem 0.3rem;
+    margin: 0;
+    min-height: 0;
+  }
+
+  /* game-room fills remaining height */
+  .game-room {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .game-room__mobile {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* ─── mobile-stage: flex column instead of fixed-row grid ─
+     This lets the board take remaining space naturally after
+     the status row and player panels take their minimum space.
+     ────────────────────────────────────────────────────────── */
+  .mobile-stage {
+    width: 100%;
+    height: 100%;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    padding: 0.3rem 0.3rem 0 !important;
+    overflow: hidden;
+    /* override grid-template-areas / grid-template-rows */
+    grid-template-areas: unset !important;
+    grid-template-rows: unset !important;
+    grid-template-columns: unset !important;
+  }
+
+  /* Status strip */
+  .mobile-stage__status {
+    flex: 0 0 auto;
+    padding: 0.2rem 0.4rem 0.25rem;
+    text-align: center;
+  }
+
+  .mobile-stage__turn  { font-size: 0.95rem; font-weight: 700; color: #fff1d8; }
+  .mobile-stage__hint  { font-size: 0.78rem; color: rgba(255,241,216,0.82); }
+
+  /* ─── Player panel row: top ─────────────────────────────── */
+  .mobile-home {
+    flex: 0 0 auto;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 0.4rem !important;
+    padding: 0.25rem 0.4rem !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    /* reset the grid template areas set per-slot */
+    grid-template-columns: unset !important;
+    grid-template-areas: unset !important;
+  }
+
+  /* house icon */
+  .mobile-home__house {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 10px !important;
+    flex-shrink: 0;
+  }
+
+  /* name + status */
+  .mobile-home__meta {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .mobile-home__meta h3 { font-size: 0.72rem; line-height: 1.1; color: #fff6e6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mobile-home__meta p  { font-size: 0.6rem; color: rgba(255,241,216,0.75); }
+
+  /* coins row inside panel */
+  .mobile-home__coins {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 0.2rem !important;
+    align-items: center !important;
+    grid-area: unset !important;
+  }
+
+  .mobile-home__coins .tray-coin.piece {
+    width: 16px !important;
+    height: 16px !important;
+    font-size: 0 !important;
+  }
+
+  /* dice slot */
+  .mobile-home__dice {
+    flex: 0 0 auto !important;
+    grid-area: unset !important;
+    display: flex;
+    align-items: center;
+  }
+
+  .dice-inline--floating {
+    width: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+  }
+
+  .dice-inline--floating .dice-inline__square {
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  /* ─── Board area: takes ALL remaining space ─────────────── */
+  .game-room__board--mobile {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0.2rem 0 !important;
+    grid-area: unset !important;
+  }
+
+  .game-room__board--mobile .board-wrapper {
+    /* board fills available square: min of width and remaining height */
+    width: min(92vw, calc(100dvh - 280px));
+    max-width: 360px;
+    aspect-ratio: 1 / 1;
+  }
+
+  /* ─── Banner (cut / winner message) ─────────────────────── */
+  .game-room__cut-banner--mobile {
+    flex: 0 0 auto !important;
+    grid-area: unset !important;
+    margin: 0.2rem 0.4rem 0.25rem !important;
+    padding: 0.4rem 0.65rem !important;
+    font-size: 0.75rem !important;
+    border-radius: 10px;
+  }
+}
+
+/* ───────────────────────────────────────────────────────────
+   SECTION 2 — Winner state: rematch + return home ALWAYS
+   visible without scrolling. Uses a bottom sheet overlay.
+   ─────────────────────────────────────────────────────────── */
+
+/* The winner banner inside the board section */
+.game-room__cut-banner--winner {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+/* Winner action buttons on game page */
+.game-page__winner-actions {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  display: flex !important;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.8rem 1rem calc(0.8rem + env(safe-area-inset-bottom));
+  background: rgba(22, 10, 6, 0.97);
+  border-top: 1px solid rgba(255, 216, 155, 0.22);
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -8px 28px rgba(0,0,0,0.4);
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+
+.game-page__winner-actions > * {
+  width: 100%;
+  min-height: 48px;
+  text-align: center;
+  border-radius: 14px;
+  font-size: 1rem;
+}
+
+/* Winner message banner as a non-overlapping strip */
+@media (max-width: 768px) {
+  /* When winner state, add padding at bottom so board doesn't
+     hide behind the fixed action sheet */
+  .game-page--winner .game-room__board--mobile .board-wrapper {
+    width: min(90vw, calc(100dvh - 340px));
+  }
+
+  /* Winner cut-banner becomes a compact strip, not a big block */
+  .game-page--winner .game-room__cut-banner--mobile.game-room__cut-banner--winner {
+    font-size: 0.85rem;
+    padding: 0.4rem 0.7rem !important;
+  }
+
+  /* Prevent the fixed sheet from sitting over chrome nav */
+  .game-page--winner {
+    padding-bottom: 0 !important;
+  }
+}
+
+/* Desktop: winner actions stay inline (not fixed) */
+@media (min-width: 769px) {
+  .game-page__winner-actions {
+    position: static;
+    flex-direction: row;
+    border-radius: 16px;
+    border-top: none;
+    background: transparent;
+    box-shadow: none;
+    padding: 0.5rem 0.75rem 1rem;
+    width: min(100%, 420px) !important;
+    margin: auto auto 0 !important;
+  }
+
+  .game-page__winner-actions > * {
+    min-height: 44px;
+  }
+}
+
+/* ───────────────────────────────────────────────────────────
+   SECTION 3 — 360px special: shrink player panels further
+   to give the board maximum room
+   ─────────────────────────────────────────────────────────── */
+@media (max-width: 390px) {
+
+  .mobile-home__house {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  .mobile-home__meta h3 { font-size: 0.65rem !important; }
+  .mobile-home__meta p  { font-size: 0.55rem !important; }
+
+  .mobile-stage__turn { font-size: 0.85rem; }
+  .mobile-stage__hint { font-size: 0.72rem; }
+
+  .dice-inline--floating,
+  .dice-inline--floating .dice-inline__square {
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+  }
+
+  .mobile-home__coins .tray-coin.piece {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  .game-room__board--mobile .board-wrapper {
+    width: min(94vw, calc(100dvh - 260px));
+  }
+}
+
+/* ───────────────────────────────────────────────────────────
+   SECTION 4 — Duel (2-player) layout tweak
+   Panel is a single wider strip — doesn't need two rows
+   ─────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .mobile-stage--duel .mobile-home {
+    justify-content: flex-start !important;
+    gap: 0.75rem !important;
+  }
+
+  .mobile-stage--duel .game-room__board--mobile .board-wrapper {
+    width: min(92vw, calc(100dvh - 240px));
+  }
+}
+
+/* ───────────────────────────────────────────────────────────
+   SECTION 5 — Sprint mode: no inner gate rows, board bigger
+   ─────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .mobile-stage--sprint .game-room__board--mobile .board-wrapper {
+    width: min(92vw, calc(100dvh - 230px));
+  }
+}
+
+/* ───────────────────────────────────────────────────────────
+   SECTION 6 — Room page mobile: horizontal layout for status/mode/players
+   ─────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  /* Room card header */
+  .room-card {
+    padding: 0.8rem 1rem !important;
+  }
+
+  .room-card__header {
+    margin-bottom: 0.8rem !important;
+  }
+
+  .room-card__header h1 {
+    font-size: 1.2rem !important;
+    margin-bottom: 0.2rem !important;
+  }
+
+  .hero-title-sub {
+    font-size: 0.65rem !important;
+    word-break: break-all !important;
+  }
+
+  /* Room panel: make rows horizontal with icons */
+  .room-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.6rem !important;
+  }
+
+  .room-panel__row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 0.8rem !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+  }
+
+  .room-panel__row--stack {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+
+  .room-panel__label {
+    font-size: 0.8rem !important;
+    font-weight: 600 !important;
+    color: rgba(255, 241, 216, 0.8) !important;
+    white-space: nowrap !important;
+  }
+
+  .status-pill {
+    font-size: 0.75rem !important;
+    padding: 0.4rem 0.8rem !important;
+    border-radius: 8px !important;
+    background: rgba(255, 107, 107, 0.15) !important;
+    border: 1px solid rgba(255, 107, 107, 0.3) !important;
+  }
+
+  .room-panel__row:not(.room-panel__row--stack) .status-pill {
+    flex-shrink: 0;
+  }
+
+  /* Seat grid: compact on mobile */
+  .room-panel__seats {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 0.6rem !important;
+    margin: 0.4rem 0 0 0 !important;
+  }
+
+  .room-panel__seat {
+    padding: 0.6rem 0.8rem !important;
+    min-height: 48px !important;
+    border-radius: 10px !important;
+    font-size: 0.8rem !important;
+  }
+
+  .room-panel__seat h4 {
+    font-size: 0.7rem !important;
+    margin-bottom: 0.2rem !important;
+  }
+
+  .room-panel__seat p {
+    font-size: 0.65rem !important;
+  }
+
+  /* Invite link section */
+  .room-panel__invite-link {
+    font-size: 0.7rem !important;
+    word-break: break-all !important;
+    padding: 0.6rem !important;
+    border-radius: 8px !important;
+  }
+
+  /* Buttons in room page */
+  .hero-play-button,
+  .room-name-input {
+    font-size: 0.95rem !important;
+    padding: 0.8rem 1rem !important;
+    min-height: 44px !important;
+    border-radius: 10px !important;
+  }
+
+  .room-name-input {
+    width: 100% !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .room-card {
+    padding: 0.6rem 0.8rem !important;
+  }
+
+  .room-card__header {
+    margin-bottom: 0.6rem !important;
+  }
+
+  .room-card__header h1 {
+    font-size: 1rem !important;
+  }
+
+  .room-panel {
+    gap: 0.5rem !important;
+  }
+
+  .room-panel__row {
+    gap: 0.6rem !important;
+  }
+
+  .room-panel__label {
+    font-size: 0.75rem !important;
+  }
+
+  .status-pill {
+    font-size: 0.7rem !important;
+    padding: 0.3rem 0.6rem !important;
+  }
+
+  .room-panel__seats {
+    grid-template-columns: 1fr !important;
+    gap: 0.5rem !important;
+  }
+
+  .hero-play-button,
+  .room-name-input {
+    font-size: 0.9rem !important;
+    padding: 0.7rem 0.8rem !important;
+    min-height: 40px !important;
+  }
+}

@@ -1,0 +1,77 @@
+.emoji-grid {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.emoji-grid__emojis {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.42rem;
+}
+
+.emoji-grid__button,
+.emoji-grid__text {
+  border: 1px solid rgba(243, 232, 190, 0.24);
+  background: rgba(30, 18, 12, 0.9);
+  color: #f3e8be;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 180ms ease, background 180ms ease, border-color 180ms ease;
+}
+
+.emoji-grid__button {
+  min-height: 42px;
+  font-size: 1.45rem;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+
+.emoji-grid__text {
+  min-height: 34px;
+  padding: 0.3rem 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.emoji-grid__texts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.42rem;
+}
+
+.emoji-grid__button:hover:not(:disabled),
+.emoji-grid__text:hover:not(:disabled) {
+  transform: translateY(-1px) scale(1.03);
+  background: rgba(163, 112, 70, 0.9);
+  border-color: rgba(243, 232, 190, 0.42);
+}
+
+.emoji-grid__button:active:not(:disabled),
+.emoji-grid__text:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.emoji-grid__button:disabled,
+.emoji-grid__text:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .emoji-grid__emojis {
+    gap: 0.35rem;
+  }
+
+  .emoji-grid__button {
+    min-height: 38px;
+    font-size: 1.28rem;
+  }
+
+  .emoji-grid__text {
+    min-height: 32px;
+    font-size: 0.68rem;
+    padding: 0.28rem 0.4rem;
+  }
+}

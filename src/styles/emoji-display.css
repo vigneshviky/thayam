@@ -1,0 +1,104 @@
+/* Emoji Display Animation - Floats over player */
+.emoji-display {
+  position: fixed;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  pointer-events: none;
+  z-index: 50;
+}
+
+.emoji-display__bubble {
+  font-size: 48px;
+  line-height: 1;
+  animation: emojiFloat 3s ease-out forwards;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+.emoji-display__label {
+  font-size: 11px;
+  color: #fff;
+  font-weight: 500;
+  background: rgba(0, 0, 0, 0.5);
+  padding: 2px 6px;
+  border-radius: 3px;
+  margin: 0;
+  white-space: nowrap;
+  animation: fadeInOut 3s ease-out forwards;
+}
+
+/* Enter animation */
+.emoji-display--enter .emoji-display__bubble {
+  animation: emojiFloat 3s ease-out forwards;
+}
+
+.emoji-display--enter .emoji-display__label {
+  animation: fadeInOut 3s ease-out forwards;
+}
+
+/* Exit animation */
+.emoji-display--exit .emoji-display__bubble {
+  animation: emojiFloatExit 0.5s ease-in forwards;
+}
+
+.emoji-display--exit .emoji-display__label {
+  animation: fadeOutQuick 0.5s ease-in forwards;
+}
+
+@keyframes emojiFloat {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-60px) scale(0.8);
+  }
+}
+
+@keyframes emojiFloatExit {
+  0% {
+    opacity: 1;
+    transform: translateY(-30px) scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-60px) scale(0.6);
+  }
+}
+
+@keyframes fadeInOut {
+  0% {
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes fadeOutQuick {
+  0% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Mobile adjustments */
+@media (max-width: 480px) {
+  .emoji-display__bubble {
+    font-size: 36px;
+  }
+
+  .emoji-display__label {
+    font-size: 10px;
+  }
+}

@@ -1,0 +1,109 @@
+/* Chat Panel Styles */
+.chat-panel {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 50;
+  font-family: inherit;
+}
+
+.chat-panel__toggle {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #1e97c7;
+  color: #120d0a;
+  border: 2px solid #f3e8be;
+  font-size: 24px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chat-panel__toggle:hover {
+  background: #2ab0df;
+  transform: scale(1.1);
+}
+
+.chat-panel__toggle:active {
+  transform: scale(0.95);
+}
+
+.chat-panel__toggle--active {
+  background: #f7c960;
+}
+
+.chat-panel__toggle--active:hover {
+  background: #ffd777;
+}
+
+/* Chat Overlay */
+.chat-panel__overlay {
+  position: fixed;
+  bottom: calc(72px + env(safe-area-inset-bottom));
+  right: max(12px, env(safe-area-inset-right));
+  width: 236px;
+  background: #f3e8be;
+  border: 3px solid #3f2414;
+  border-radius: 16px;
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.65rem;
+  animation: slideUp 0.3s ease;
+  z-index: 50;
+}
+
+.chat-panel__overlay .emoji-grid {
+  gap: 0.45rem;
+}
+
+.chat-panel__overlay .emoji-grid__button {
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+
+.chat-panel__overlay .emoji-grid__button:active {
+  transform: scale(0.9);
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Error Message */
+.chat-panel__error {
+  padding: 8px 12px;
+  background: #e33d2e;
+  color: #f3e8be;
+  font-size: 12px;
+  border-radius: 10px;
+}
+
+/* Mobile adjustments */
+@media (max-width: 480px) {
+  .chat-panel {
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    right: max(10px, env(safe-area-inset-right));
+  }
+
+  .chat-panel__toggle {
+    width: 44px;
+    height: 44px;
+    font-size: 20px;
+  }
+
+  .chat-panel__overlay {
+    bottom: calc(66px + env(safe-area-inset-bottom));
+    right: max(10px, env(safe-area-inset-right));
+    width: 218px;
+    padding: 0.7rem;
+  }
+}
